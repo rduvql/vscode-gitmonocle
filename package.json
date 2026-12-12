@@ -1,0 +1,132 @@
+{
+  "name": "gitmonocle",
+  "displayName": "GitMonocle",
+  "description": "Browse Git stashes and inspect commits from VS Code.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "publisher": "rduvql",
+  "author": {
+    "name": "rduvql"
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "check": "tsc -p ./ --noEmit",
+    "vscode:prepublish": "npm run compile",
+    "package:vsix": "vsce package --no-dependencies --allow-missing-repository --out vscode-gitmonocle.vsix",
+    "package:install": "code --install-extension vscode-gitmonocle.vsix"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "keywords": [
+    "git",
+    "monocle",
+    "gitmonocle",
+    "gitlens",
+    "lens"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rduvql/vscode-gitmonocle"
+  },
+  "categories": ["Other"],
+  "main": "./out/src/extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished", "onFileSystem:gitmonocle-snapshot"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "views": {
+      "scm": [
+        {
+          "id": "gitmonocle.stashes",
+          "name": "Git Stashes",
+          "icon": "$(archive)"
+        },
+        {
+          "id": "gitmonocle.commitDetails",
+          "name": "Commit Details",
+          "icon": "$(git-commit)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gitmonocle.showCommit",
+        "title": "Show Commit",
+        "category": "GitMonocle"
+      },
+      {
+        "command": "gitmonocle.refreshStashes",
+        "title": "Refresh Stashes",
+        "category": "GitMonocle",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitmonocle.applyStash",
+        "title": "Apply Stash"
+      },
+      {
+        "command": "gitmonocle.dropStash",
+        "title": "Drop Stash"
+      },
+      {
+        "command": "gitmonocle.applyStashPath",
+        "title": "Apply Stashed Changes"
+      },
+      {
+        "command": "gitmonocle.diffStashWithHead",
+        "title": "Compare Stashed File with HEAD"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "gitmonocle.applyStash", "when": "false" },
+        { "command": "gitmonocle.dropStash", "when": "false" },
+        { "command": "gitmonocle.applyStashPath", "when": "false" },
+        { "command": "gitmonocle.diffStashWithHead", "when": "false" }
+      ],
+      "view/title": [
+        {
+          "command": "gitmonocle.refreshStashes",
+          "when": "view == gitmonocle.stashes",
+          "group": "navigation"
+        },
+        {
+          "command": "gitmonocle.showCommit",
+          "when": "view == gitmonocle.commitDetails"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gitmonocle.applyStash",
+          "when": "view == gitmonocle.stashes && viewItem == stashEntry",
+          "group": "stash@1"
+        },
+        {
+          "command": "gitmonocle.dropStash",
+          "when": "view == gitmonocle.stashes && viewItem == stashEntry",
+          "group": "stash@2"
+        },
+        {
+          "command": "gitmonocle.applyStashPath",
+          "when": "view == gitmonocle.stashes && (viewItem == stashFile || viewItem == stashFolder)"
+        },
+        {
+          "command": "gitmonocle.diffStashWithHead",
+          "when": "view == gitmonocle.stashes && viewItem == stashFile"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.5",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.7.0",
+    "typescript": "^5.6.2"
+  }
+}
